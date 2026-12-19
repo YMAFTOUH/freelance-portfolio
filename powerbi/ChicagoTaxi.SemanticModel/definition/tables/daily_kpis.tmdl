@@ -1,0 +1,152 @@
+table daily_kpis
+	lineageTag: 0e8514c4-9dbf-58d3-8242-ac82675df7a0
+
+	column trip_month
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: 2e3c7497-344f-5fde-8d32-c31d62eaa834
+		summarizeBy: none
+		sourceColumn: trip_month
+
+		annotation SummarizationSetBy = User
+
+	column trip_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 098785ca-e7d9-514c-ba84-95d55b28a966
+		summarizeBy: none
+		sourceColumn: trip_date
+
+		annotation SummarizationSetBy = User
+
+	column trips
+		dataType: int64
+		formatString: #,0
+		lineageTag: 0882299c-61d2-566e-9280-38a21f00a10c
+		summarizeBy: none
+		sourceColumn: trips
+
+		annotation SummarizationSetBy = User
+
+	column active_taxis
+		dataType: int64
+		formatString: #,0
+		lineageTag: 72cf27c2-45a3-5638-9f1e-0b528179160a
+		summarizeBy: none
+		sourceColumn: active_taxis
+
+		annotation SummarizationSetBy = User
+
+	column total_revenue
+		dataType: decimal
+		formatString: \$#,0.00
+		lineageTag: 1e7a4771-eb84-52cc-b821-576f26120dd0
+		summarizeBy: none
+		sourceColumn: total_revenue
+
+		annotation SummarizationSetBy = User
+
+	column total_fares
+		dataType: decimal
+		formatString: \$#,0.00
+		lineageTag: 6c7011ba-44ba-5dfb-9bac-dca44ffc3b1b
+		summarizeBy: none
+		sourceColumn: total_fares
+
+		annotation SummarizationSetBy = User
+
+	column total_tips
+		dataType: decimal
+		formatString: \$#,0.00
+		lineageTag: fc4e5b0d-59c7-5c19-aa54-852145967b24
+		summarizeBy: none
+		sourceColumn: total_tips
+
+		annotation SummarizationSetBy = User
+
+	column avg_trip_total
+		dataType: decimal
+		formatString: \$#,0.00
+		lineageTag: e766069f-18b1-5eba-a02e-67e84db555a1
+		summarizeBy: none
+		sourceColumn: avg_trip_total
+
+		annotation SummarizationSetBy = User
+
+	column avg_trip_minutes
+		dataType: double
+		formatString: 0.00
+		lineageTag: 8ed14981-04a5-5fb5-8d01-2c90b9f38eab
+		summarizeBy: none
+		sourceColumn: avg_trip_minutes
+
+		annotation SummarizationSetBy = User
+
+	column median_trip_minutes
+		dataType: double
+		formatString: 0.00
+		lineageTag: 24c82b49-d62e-5e51-90f1-a283e983f100
+		summarizeBy: none
+		sourceColumn: median_trip_minutes
+
+		annotation SummarizationSetBy = User
+
+	column avg_trip_miles
+		dataType: double
+		formatString: 0.00
+		lineageTag: a7deac95-8a2e-55b6-a412-e1c5f1b7b976
+		summarizeBy: none
+		sourceColumn: avg_trip_miles
+
+		annotation SummarizationSetBy = User
+
+	column airport_trip_pct
+		dataType: double
+		formatString: 0.00
+		lineageTag: bc9591cf-6a8a-5831-9cb9-5c0e567942ed
+		summarizeBy: none
+		sourceColumn: airport_trip_pct
+
+		annotation SummarizationSetBy = User
+
+	column tip_rate_pct
+		dataType: double
+		formatString: 0.00
+		lineageTag: 25fb5db2-d746-576e-be73-64fe0c671278
+		summarizeBy: none
+		sourceColumn: tip_rate_pct
+
+		annotation SummarizationSetBy = User
+
+	column revenue_per_taxi
+		dataType: decimal
+		formatString: \$#,0.00
+		lineageTag: eb03f7e3-683a-50be-b276-caf8420dbeaf
+		summarizeBy: none
+		sourceColumn: revenue_per_taxi
+
+		annotation SummarizationSetBy = User
+
+	column day_type
+		dataType: string
+		isHidden
+		lineageTag: e003490a-08fa-59b1-a925-5f10d14f9bf8
+		summarizeBy: none
+		sourceColumn: day_type
+
+		annotation SummarizationSetBy = User
+
+	partition daily_kpis = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(PgServer, PgDatabase),
+				    Gold = Source{[Schema="gold", Item="daily_kpis"]}[Data],
+				    Typed = Table.TransformColumnTypes(Gold, {{"trip_month", type date}, {"trip_date", type date}, {"trips", Int64.Type}, {"active_taxis", Int64.Type}, {"total_revenue", Currency.Type}, {"total_fares", Currency.Type}, {"total_tips", Currency.Type}, {"avg_trip_total", Currency.Type}, {"avg_trip_minutes", type number}, {"median_trip_minutes", type number}, {"avg_trip_miles", type number}, {"airport_trip_pct", type number}, {"tip_rate_pct", type number}, {"revenue_per_taxi", Currency.Type}}),
+				    Added_day_type = Table.AddColumn(Typed, "day_type", each if Date.DayOfWeek([trip_date], Day.Monday) >= 5 then "Week-end" else "Semaine", type text)
+				in
+				    Added_day_type
+
+	annotation PBI_ResultType = Table
+

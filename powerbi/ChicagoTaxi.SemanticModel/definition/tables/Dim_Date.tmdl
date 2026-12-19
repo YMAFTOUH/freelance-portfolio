@@ -1,0 +1,37 @@
+table Dim_Date
+	lineageTag: 10fe1273-113a-577c-ae8c-ec7795d33fb5
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: dd/mm/yyyy
+		lineageTag: 19331fa8-c9dc-5651-94df-c88cf04bcdb4
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = User
+
+	column trip_month
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: 9d7f698f-844e-5944-ab93-3871fea379f9
+		summarizeBy: none
+		sourceColumn: trip_month
+
+		annotation SummarizationSetBy = User
+
+	partition Dim_Date = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(PgServer, PgDatabase),
+				    Gold = Source{[Schema="gold", Item="daily_kpis"]}[Data],
+				    Selected = Table.Distinct(Table.SelectColumns(Gold, {"trip_date", "trip_month"})),
+				    Typed = Table.TransformColumnTypes(Selected, {{"trip_date", type date}, {"trip_month", type date}}),
+				    Renamed = Table.RenameColumns(Typed, {{"trip_date", "Date"}})
+				in
+				    Renamed
+
+	annotation PBI_ResultType = Table
+

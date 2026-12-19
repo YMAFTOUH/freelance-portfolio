@@ -1,0 +1,272 @@
+name: chicago-taxi-lakehouse
+
+# ------------------------------------------------------------------------------------------
+# Every value has a local default so `docker compose up` works without a .env file.
+# Copy .env.example to .env to override (period, credentials, Spark sizing...).
+# ------------------------------------------------------------------------------------------
+
+x-lake-env: &lake-env
+  MINIO_ENDPOINT: http://minio:9000
+  MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-minioadmin}
+  MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-minioadmin123}
+  LAKE_BRONZE_BUCKET: bronze
+  LAKE_SILVER_BUCKET: silver
+  LAKE_GOLD_BUCKET: gold
+
+x-airflow-common: &airflow-common
+  build:
+    context: .
+    dockerfile: docker/Dockerfile
+    target: airflow
+  image: chicago-taxi/airflow:2.10.5
+  environment: &airflow-env
+    <<: *lake-env
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:${AIRFLOW_DB_PASSWORD:-airflow}@postgres:5432/airflow
+    AIRFLOW__CORE__FERNET_KEY: ${AIRFLOW_FERNET_KEY:-ApR23Tq-mMwpqsqUJ5StmzJgdvZkVrFmM-pf7wFTn0U=}
+    AIRFLOW__WEBSERVER__SECRET_KEY: ${AIRFLOW_WEBSERVER_SECRET_KEY:-local-dev-secret}
+    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: ${AIRFLOW_DAGS_PAUSED_AT_CREATION:-false}
+    AIRFLOW__CORE__PARALLELISM: "8"
+    AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: "true"
+    AIRFLOW__API__AUTH_BACKENDS: airflow.api.auth.backend.basic_auth,airflow.api.auth.backend.session
+    # --- OpenLineage: Airflow task-level lineage -> Marquez
+    AIRFLOW__OPENLINEAGE__TRANSPORT: '{"type": "http", "url": "http://marquez:5000", "endpoint": "api/v1/lineage"}'
+    AIRFLOW__OPENLINEAGE__NAMESPACE: ${OPENLINEAGE_NAMESPACE:-chicago_taxi}
+    AIRFLOW__OPENLINEAGE__SPARK_INJECT_PARENT_JOB_INFO: "true"
+    # --- Connections (declared as code, no manual UI step)
+    AIRFLOW_CONN_SPARK_DEFAULT: '{"conn_type": "spark", "host": "spark://spark-master", "port": 7077, "extra": {"deploy-mode": "client"}}'
+    AIRFLOW_CONN_ANALYTICS_DB: postgresql://analytics:${ANALYTICS_DB_PASSWORD:-analytics}@postgres:5432/analytics
+    # --- Pipeline configuration (read by the DAG and the Spark jobs)
+    PYTHONPATH: /opt/airflow/src
+    PIPELINE_START_DATE: ${PIPELINE_START_DATE:-2023-01-01}
+    PIPELINE_END_DATE: ${PIPELINE_END_DATE:-2023-03-31}
+    SODA_APP_TOKEN: ${SODA_APP_TOKEN:-}
+    SODA_CONCURRENCY: ${SODA_CONCURRENCY:-8}
+    DQ_MAX_REJECTION_RATE: ${DQ_MAX_REJECTION_RATE:-0.05}
+    REFERENCE_DATA_DIR: /opt/airflow/data/reference
+    SPARK_DRIVER_HOST: airflow-scheduler
+    SPARK_EXECUTOR_MEMORY: ${SPARK_EXECUTOR_MEMORY:-2g}
+    SPARK_EXECUTOR_CORES: ${SPARK_EXECUTOR_CORES:-2}
+    SPARK_TOTAL_EXECUTOR_CORES: ${SPARK_WORKER_CORES:-4}
+    OPENLINEAGE_URL: http://marquez:5000
+    OPENLINEAGE_NAMESPACE: ${OPENLINEAGE_NAMESPACE:-chicago_taxi}
+    ANALYTICS_DB_JDBC_URL: jdbc:postgresql://postgres:5432/analytics
+    ANALYTICS_DB_USER: analytics
+    ANALYTICS_DB_PASSWORD: ${ANALYTICS_DB_PASSWORD:-analytics}
+  volumes:
+    - ./dags:/opt/airflow/dags:ro
+    - ./src:/opt/airflow/src:ro
+    - ./sql:/opt/airflow/sql:ro
+    - ./data/reference:/opt/airflow/data/reference:ro
+    - airflow-logs:/opt/airflow/logs
+  depends_on: &airflow-depends-on
+    postgres:
+      condition: service_healthy
+    minio:
+      condition: service_healthy
+
+services:
+  # ======================================================================= storage / metadata
+  postgres:
+    image: postgres:14.13
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: postgres
+      AIRFLOW_DB_PASSWORD: ${AIRFLOW_DB_PASSWORD:-airflow}
+      MARQUEZ_DB_PASSWORD: ${MARQUEZ_DB_PASSWORD:-marquez}
+      ANALYTICS_DB_PASSWORD: ${ANALYTICS_DB_PASSWORD:-analytics}
+      METABASE_DB_PASSWORD: ${METABASE_DB_PASSWORD:-metabase}
+    volumes:
+      - ./docker/postgres/init-databases.sh:/docker-entrypoint-initdb.d/init-databases.sh:ro
+      - postgres-data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres && psql -U postgres -lqt | grep -q analytics"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  minio:
+    # Official minio/minio images are no longer published on Docker Hub; this is the
+    # maintained community build of the same server (S3-compatible API, same CLI/env vars).
+    image: pgsty/minio:RELEASE.2026-06-18T00-00-00Z
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin123}
+    volumes:
+      - minio-data:/data
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:9000/minio/health/live"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  # ======================================================================= compute
+  spark-master:
+    build: &spark-build
+      context: .
+      dockerfile: docker/Dockerfile
+      target: spark
+    image: chicago-taxi/spark:3.5.4
+    hostname: spark-master
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.master.Master", "--host", "spark-master", "--port", "7077", "--webui-port", "8080"]
+    ports:
+      - "8081:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/spark-master/7077'"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  spark-worker:
+    build: *spark-build
+    image: chicago-taxi/spark:3.5.4
+    hostname: spark-worker
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.worker.Worker", "spark://spark-master:7077",
+              "--cores", "${SPARK_WORKER_CORES:-4}", "--memory", "${SPARK_WORKER_MEMORY:-4g}",
+              "--work-dir", "/opt/spark/work-dir", "--webui-port", "8081"]
+    environment:
+      <<: *lake-env
+    ports:
+      - "8082:8081"
+    depends_on:
+      spark-master:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ======================================================================= orchestration
+  airflow-init:
+    <<: *airflow-common
+    entrypoint: /bin/bash
+    command:
+      - -c
+      - |
+        set -e
+        airflow db migrate
+        airflow users create --role Admin --username "${AIRFLOW_ADMIN_USER:-admin}" --password "${AIRFLOW_ADMIN_PASSWORD:-admin}" \
+          --firstname Data --lastname Engineer --email admin@example.com || true
+        python -m taxi_pipeline.common.storage --init-buckets
+    restart: "no"
+
+  airflow-webserver:
+    <<: *airflow-common
+    command: webserver
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+    depends_on:
+      <<: *airflow-depends-on
+      airflow-init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  airflow-scheduler:
+    <<: *airflow-common
+    command: scheduler
+    # Tasks (and therefore the Spark drivers) run here: executors connect back to this hostname.
+    hostname: airflow-scheduler
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8974/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+    depends_on:
+      <<: *airflow-depends-on
+      airflow-init:
+        condition: service_completed_successfully
+      spark-master:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ======================================================================= lineage
+  marquez:
+    image: marquezproject/marquez:0.50.0
+    platform: linux/amd64  # only published for amd64 (emulated on Apple Silicon)
+    environment:
+      MARQUEZ_PORT: 5000
+      MARQUEZ_ADMIN_PORT: 5001
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: marquez
+      POSTGRES_USER: marquez
+      POSTGRES_PASSWORD: ${MARQUEZ_DB_PASSWORD:-marquez}
+      SEARCH_ENABLED: "false"
+    ports:
+      - "5050:5000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  marquez-web:
+    image: marquezproject/marquez-web:0.50.0
+    platform: linux/amd64  # only published for amd64 (emulated on Apple Silicon)
+    environment:
+      MARQUEZ_HOST: marquez
+      MARQUEZ_PORT: 5000
+      WEB_PORT: 3000
+      REACT_APP_ADVANCED_SEARCH: "false"
+    ports:
+      - "3001:3000"
+    depends_on:
+      - marquez
+    restart: unless-stopped
+
+  # ======================================================================= exposure (BI)
+  metabase:
+    image: metabase/metabase:v0.50.36
+    platform: linux/amd64  # only published for amd64 (emulated on Apple Silicon)
+    environment:
+      MB_DB_TYPE: postgres
+      MB_DB_HOST: postgres
+      MB_DB_PORT: 5432
+      MB_DB_DBNAME: metabase
+      MB_DB_USER: metabase
+      MB_DB_PASS: ${METABASE_DB_PASSWORD:-metabase}
+      JAVA_OPTS: -Xmx1g
+    ports:
+      - "3000:3000"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:3000/api/health | grep -q ok"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  metabase-init:
+    # One-shot: creates the Metabase admin and registers the analytics database.
+    <<: *airflow-common
+    entrypoint: ["python", "/opt/airflow/scripts/setup_metabase.py"]
+    environment:
+      METABASE_URL: http://metabase:3000
+      METABASE_ADMIN_EMAIL: ${METABASE_ADMIN_EMAIL:-admin@example.com}
+      METABASE_ADMIN_PASSWORD: ${METABASE_ADMIN_PASSWORD:-Chicago-Taxi-2023}
+      ANALYTICS_DB_PASSWORD: ${ANALYTICS_DB_PASSWORD:-analytics}
+    volumes:
+      - ./scripts:/opt/airflow/scripts:ro
+    depends_on:
+      metabase:
+        condition: service_healthy
+    restart: "no"
+
+volumes:
+  postgres-data:
+  minio-data:
+  airflow-logs:

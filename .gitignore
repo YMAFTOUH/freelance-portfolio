@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Local config / secrets
+.env
+
+# Local data (downloads, local lake, Spark artifacts)
+data/raw/
+data/lake/
+spark-warehouse/
+metastore_db/
+derby.log
+logs/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store

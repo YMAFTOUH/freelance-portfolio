@@ -1,0 +1,87 @@
+table payment_mix
+	lineageTag: 05635365-8fcc-57f6-ba00-a1dd20d02fd3
+
+	column trip_month
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: 3b28fb6c-56c8-559d-ac9b-8f3847ed0b10
+		summarizeBy: none
+		sourceColumn: trip_month
+
+		annotation SummarizationSetBy = User
+
+	column payment_type
+		dataType: string
+		lineageTag: 6b216767-899f-50f3-9be5-b4763e3c21ce
+		summarizeBy: none
+		sourceColumn: payment_type
+
+		annotation SummarizationSetBy = User
+
+	column trips
+		dataType: int64
+		formatString: #,0
+		lineageTag: d7d62dc3-902c-5862-ae95-0e0e290e92fa
+		summarizeBy: none
+		sourceColumn: trips
+
+		annotation SummarizationSetBy = User
+
+	column total_revenue
+		dataType: decimal
+		formatString: \$#,0.00
+		lineageTag: 145d6804-6878-5f7c-a83e-8af294478950
+		summarizeBy: none
+		sourceColumn: total_revenue
+
+		annotation SummarizationSetBy = User
+
+	column avg_trip_total
+		dataType: decimal
+		formatString: \$#,0.00
+		lineageTag: 273dd567-482d-5717-bacf-ca7b16c5deff
+		summarizeBy: none
+		sourceColumn: avg_trip_total
+
+		annotation SummarizationSetBy = User
+
+	column tip_rate_pct
+		dataType: double
+		formatString: 0.00
+		lineageTag: 5b9a08d1-97a0-55ba-9dbf-fadb00eb381b
+		summarizeBy: none
+		sourceColumn: tip_rate_pct
+
+		annotation SummarizationSetBy = User
+
+	column share_of_trips_pct
+		dataType: double
+		formatString: 0.00
+		lineageTag: e484e2f8-feb3-5a24-a649-1a61b085173f
+		summarizeBy: none
+		sourceColumn: share_of_trips_pct
+
+		annotation SummarizationSetBy = User
+
+	column payment_group
+		dataType: string
+		lineageTag: 17ea3d97-9b88-5a5e-a342-f6d14a039505
+		summarizeBy: none
+		sourceColumn: payment_group
+
+		annotation SummarizationSetBy = User
+
+	partition payment_mix = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(PgServer, PgDatabase),
+				    Gold = Source{[Schema="gold", Item="payment_mix"]}[Data],
+				    Typed = Table.TransformColumnTypes(Gold, {{"trip_month", type date}, {"payment_type", type text}, {"trips", Int64.Type}, {"total_revenue", Currency.Type}, {"avg_trip_total", Currency.Type}, {"tip_rate_pct", type number}, {"share_of_trips_pct", type number}}),
+				    Added_payment_group = Table.AddColumn(Typed, "payment_group", each if List.Contains({"Credit Card", "Prepaid Card"}, [payment_type]) then "Carte" else if [payment_type] = "Cash" then "Espèces" else if [payment_type] = "Mobile" then "Mobile" else "Autre", type text)
+				in
+				    Added_payment_group
+
+	annotation PBI_ResultType = Table
+

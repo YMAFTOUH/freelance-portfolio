@@ -1,0 +1,22 @@
+table Dim_TypeJour
+	lineageTag: b83f8f4d-2b04-5970-b9b0-2bb87ea75217
+
+	column day_type
+		dataType: string
+		isKey
+		lineageTag: d076eac7-254e-58f0-8dbb-3fe973ac8fbc
+		summarizeBy: none
+		sourceColumn: day_type
+
+		annotation SummarizationSetBy = User
+
+	partition Dim_TypeJour = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [day_type = text], {{"Semaine"}, {"Week-end"}})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

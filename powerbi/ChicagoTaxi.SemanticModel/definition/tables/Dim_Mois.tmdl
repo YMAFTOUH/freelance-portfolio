@@ -1,0 +1,38 @@
+table Dim_Mois
+	isHidden
+	lineageTag: a791be6a-a953-5aeb-afe3-a5305f73a2b4
+
+	column trip_month
+		dataType: dateTime
+		isHidden
+		isKey
+		formatString: yyyy-mm-dd
+		lineageTag: 89cfed00-ecf1-53e7-9ad8-10fcfe32f319
+		summarizeBy: none
+		sourceColumn: trip_month
+
+		annotation SummarizationSetBy = User
+
+	column Mois
+		dataType: string
+		lineageTag: 6f5149f0-c0b5-524d-ae7e-2928e2035348
+		summarizeBy: none
+		sourceColumn: Mois
+		sortByColumn: trip_month
+
+		annotation SummarizationSetBy = User
+
+	partition Dim_Mois = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(PgServer, PgDatabase),
+				    Gold = Source{[Schema="gold", Item="daily_kpis"]}[Data],
+				    Distinct = Table.Distinct(Table.SelectColumns(Gold, {"trip_month"})),
+				    Typed = Table.TransformColumnTypes(Distinct, {{"trip_month", type date}}),
+				    Labelled = Table.AddColumn(Typed, "Mois", each Date.ToText([trip_month], [Format="MMM yyyy", Culture="fr-FR"]), type text)
+				in
+				    Labelled
+
+	annotation PBI_ResultType = Table
+

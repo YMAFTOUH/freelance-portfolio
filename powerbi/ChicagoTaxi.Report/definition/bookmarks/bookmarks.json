@@ -1,0 +1,53 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmarksMetadata/1.0.0/schema.json",
+  "items": [
+    {
+      "name": "7c2a9316781b56916fb1",
+      "displayName": "Filtres - Vue d'ensemble",
+      "children": [
+        "41c224148ba1467cc9d2",
+        "681464d62da6beab1cf2"
+      ]
+    },
+    {
+      "name": "e6c4b520687f1659866b",
+      "displayName": "Filtres - Demande",
+      "children": [
+        "8620802bcbff21c9c7f9",
+        "7b6445d57f9509a8b599"
+      ]
+    },
+    {
+      "name": "783d74e08fe69436a647",
+      "displayName": "Filtres - Zones et paiement",
+      "children": [
+        "e21467a9d48e1199c735",
+        "891b7eb80057702e9379"
+      ]
+    },
+    {
+      "name": "40e92837e09f189e2a4a",
+      "displayName": "Filtres - Voir tout - Jours",
+      "children": [
+        "2d8ab04ddaf0f82e82db",
+        "cb45e04652c5c627c013"
+      ]
+    },
+    {
+      "name": "845a6672058e9c790d6e",
+      "displayName": "Filtres - Voir tout - Heures",
+      "children": [
+        "02193575dab98f8de15e",
+        "d879c0da863d5727ecd9"
+      ]
+    },
+    {
+      "name": "4d0808963d9863ffb115",
+      "displayName": "Filtres - Voir tout - Zones",
+      "children": [
+        "87c12302eaac47e9a525",
+        "6aa8211df079ab382aa1"
+      ]
+    }
+  ]
+}

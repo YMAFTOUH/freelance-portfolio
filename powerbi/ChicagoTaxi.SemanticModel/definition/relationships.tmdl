@@ -1,0 +1,29 @@
+relationship daily_kpis_vers_dim_date
+	fromColumn: daily_kpis.trip_date
+	toColumn: Dim_Date.Date
+
+relationship dim_date_vers_dim_mois
+	crossFilteringBehavior: bothDirections
+	fromColumn: Dim_Date.trip_month
+	toColumn: Dim_Mois.trip_month
+
+relationship hourly_demand_vers_dim_mois
+	fromColumn: hourly_demand.trip_month
+	toColumn: Dim_Mois.trip_month
+
+relationship pickup_zones_vers_dim_mois
+	fromColumn: pickup_zones.trip_month
+	toColumn: Dim_Mois.trip_month
+
+relationship payment_mix_vers_dim_mois
+	fromColumn: payment_mix.trip_month
+	toColumn: Dim_Mois.trip_month
+
+relationship daily_kpis_vers_dim_type_jour
+	fromColumn: daily_kpis.day_type
+	toColumn: Dim_TypeJour.day_type
+
+relationship hourly_demand_vers_dim_type_jour
+	fromColumn: hourly_demand.day_type
+	toColumn: Dim_TypeJour.day_type
+

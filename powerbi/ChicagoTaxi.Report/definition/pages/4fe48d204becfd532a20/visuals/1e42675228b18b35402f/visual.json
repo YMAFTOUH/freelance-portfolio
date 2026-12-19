@@ -1,0 +1,32 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "1e42675228b18b35402f",
+  "position": {
+    "x": 0,
+    "y": 0,
+    "z": 60000,
+    "height": 1080,
+    "width": 1920,
+    "tabOrder": 60000
+  },
+  "visualGroup": {
+    "displayName": "Panneau des filtres",
+    "groupMode": "ScaleMode",
+    "objects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "isHidden": true
+}

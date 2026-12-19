@@ -1,0 +1,114 @@
+table pickup_zones
+	lineageTag: a037c95a-fe46-51e4-a8c3-c776a76361ea
+
+	column trip_month
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: e1ce0a31-e533-5e55-87b4-2f1f7b7ea5ac
+		summarizeBy: none
+		sourceColumn: trip_month
+
+		annotation SummarizationSetBy = User
+
+	column pickup_rank
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 02ee959f-282e-5671-ae8f-07c6431f0236
+		summarizeBy: none
+		sourceColumn: pickup_rank
+
+		annotation SummarizationSetBy = User
+
+	column pickup_community_area
+		dataType: int64
+		formatString: 0
+		lineageTag: a9f3e5c1-a2e9-5ae4-8f2e-e0345bc2d4db
+		summarizeBy: none
+		sourceColumn: pickup_community_area
+
+		annotation SummarizationSetBy = User
+
+	column community_area_name
+		dataType: string
+		lineageTag: 6b466156-f1af-5489-a06d-2b60f0b79038
+		summarizeBy: none
+		sourceColumn: community_area_name
+
+		annotation SummarizationSetBy = User
+
+	column side
+		dataType: string
+		lineageTag: 00c8489d-c87f-50af-8e8e-a9b69dabec47
+		summarizeBy: none
+		sourceColumn: side
+
+		annotation SummarizationSetBy = User
+
+	column trips
+		dataType: int64
+		formatString: #,0
+		lineageTag: eb52387c-ef2f-542b-a752-c51e0b6f1dea
+		summarizeBy: none
+		sourceColumn: trips
+
+		annotation SummarizationSetBy = User
+
+	column share_of_trips_pct
+		dataType: double
+		formatString: 0.00
+		lineageTag: aeca5aed-f74e-5a22-bf8d-b9b8ce405a97
+		summarizeBy: none
+		sourceColumn: share_of_trips_pct
+
+		annotation SummarizationSetBy = User
+
+	column total_revenue
+		dataType: decimal
+		formatString: \$#,0.00
+		lineageTag: 1eab7341-75dd-5a21-83f6-0011951fddd7
+		summarizeBy: none
+		sourceColumn: total_revenue
+
+		annotation SummarizationSetBy = User
+
+	column avg_trip_total
+		dataType: decimal
+		formatString: \$#,0.00
+		lineageTag: a6b785ff-d41f-5d61-b719-dc16ffc8684b
+		summarizeBy: none
+		sourceColumn: avg_trip_total
+
+		annotation SummarizationSetBy = User
+
+	column avg_trip_minutes
+		dataType: double
+		formatString: 0.00
+		lineageTag: 31e3e08f-7afa-5770-bf69-1f7cbaad8cdc
+		summarizeBy: none
+		sourceColumn: avg_trip_minutes
+
+		annotation SummarizationSetBy = User
+
+	column avg_trip_miles
+		dataType: double
+		formatString: 0.00
+		lineageTag: 1ee4d02c-9b44-5d86-9fe3-11aa9c2e5114
+		summarizeBy: none
+		sourceColumn: avg_trip_miles
+
+		annotation SummarizationSetBy = User
+
+	partition pickup_zones = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(PgServer, PgDatabase),
+				    Gold = Source{[Schema="gold", Item="pickup_zones"]}[Data],
+				    Typed = Table.TransformColumnTypes(Gold, {{"trip_month", type date}, {"pickup_rank", Int64.Type}, {"pickup_community_area", Int64.Type}, {"community_area_name", type text}, {"side", type text}, {"trips", Int64.Type}, {"share_of_trips_pct", type number}, {"total_revenue", Currency.Type}, {"avg_trip_total", Currency.Type}, {"avg_trip_minutes", type number}, {"avg_trip_miles", type number}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

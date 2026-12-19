@@ -1,0 +1,91 @@
+{
+  "name": "Chicago Taxi",
+  "dataColors": [
+    "#F5B800",
+    "#1F2328",
+    "#8A5D00",
+    "#6B7280",
+    "#C98F00",
+    "#3D4650",
+    "#D8C27A",
+    "#9AA0A6"
+  ],
+  "foreground": "#1F2328",
+  "background": "#FFFFFF",
+  "backgroundNeutral": "#F4F5F2",
+  "foregroundNeutralSecondary": "#5F6670",
+  "tableAccent": "#F5B800",
+  "good": "#16865C",
+  "neutral": "#F59E0B",
+  "bad": "#DC3545",
+  "textClasses": {
+    "callout": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 18
+    },
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 14
+    },
+    "header": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 13
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 12
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "show": false
+          }
+        ],
+        "border": [
+          {
+            "show": false
+          }
+        ],
+        "dropShadow": [
+          {
+            "show": false
+          }
+        ],
+        "title": [
+          {
+            "fontFamily": "Segoe UI Semibold",
+            "fontSize": 14,
+            "fontColor": {
+              "solid": {
+                "color": "#1F2328"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "clusteredBarChart": {
+      "*": {
+        "labels": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#1F2328"
+              }
+            }
+          }
+        ],
+        "valueAxis": [
+          {
+            "show": false,
+            "gridlineShow": false
+          }
+        ]
+      }
+    }
+  }
+}

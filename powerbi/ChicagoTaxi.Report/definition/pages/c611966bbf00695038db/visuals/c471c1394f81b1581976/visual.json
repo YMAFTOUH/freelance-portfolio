@@ -1,0 +1,121 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "c471c1394f81b1581976",
+  "position": {
+    "x": 29,
+    "y": 259,
+    "z": 16000,
+    "height": 412,
+    "width": 1862,
+    "tabOrder": 16000
+  },
+  "visual": {
+    "visualType": "htmlContent443BE3AD55E043BF878BED274D3A6865",
+    "query": {
+      "queryState": {
+        "content": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Mesures"
+                    }
+                  },
+                  "Property": "Heatmap HTML"
+                }
+              },
+              "queryRef": "_Mesures.Heatmap HTML",
+              "nativeQueryRef": "Heatmap HTML"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "compatibility": [
+        {
+          "properties": {
+            "legacyRendering": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "templates": [
+        {
+          "properties": {
+            "bodyTemplate": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{{content}}'"
+                }
+              }
+            },
+            "rowTemplate": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{{row}}'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "stylesheet": [
+        {
+          "properties": {
+            "stylesheet": {
+              "expr": {
+                "Literal": {
+                  "Value": "'html, body, #htmlContent { height:100%; margin:0; padding:0; background:transparent; overflow:hidden; }\n#htmlContent { color:#2F3640; font-family:\"Segoe UI\",Arial,sans-serif; }\n#htmlContent * { box-sizing:border-box; }\n.hm { width:100%; height:100%; border-collapse:separate; border-spacing:2px; table-layout:fixed; font-size:clamp(9px,0.72vw,15px); }\n.hm th, .hm td { padding:0 2px; text-align:right; font-weight:400; white-space:nowrap; overflow:hidden; border-radius:3px; }\n.hm tr:first-child th { background:#FFF6D6; color:#6B4800; font-family:\"Segoe UI Semibold\",\"Segoe UI\",Arial,sans-serif; font-weight:600; text-align:center; }\n.hm th.d { width:8%; text-align:left; padding-left:6px; font-family:\"Segoe UI Semibold\",\"Segoe UI\",Arial,sans-serif; font-weight:600; }\n.hm .t { width:6.5%; font-family:\"Segoe UI Semibold\",\"Segoe UI\",Arial,sans-serif; font-weight:600; text-align:right; }\n.hm tr.r td, .hm tr.r th { font-family:\"Segoe UI Semibold\",\"Segoe UI\",Arial,sans-serif; font-weight:600; border-top:1px solid #E8E2CF; border-radius:0; }\n'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Trajets par jour de la semaine et par heure'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

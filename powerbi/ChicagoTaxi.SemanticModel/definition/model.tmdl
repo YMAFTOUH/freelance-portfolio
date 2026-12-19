@@ -1,0 +1,26 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["PgServer","PgDatabase","_Mesures","Dim_Date","Dim_Mois","Dim_TypeJour","daily_kpis","hourly_demand","pickup_zones","payment_mix","_Actualisation"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table Dim_Mois
+ref table Dim_Date
+ref table Dim_TypeJour
+ref table daily_kpis
+ref table pickup_zones
+ref table _Actualisation
+ref table hourly_demand
+ref table payment_mix
+ref table _Mesures
+
+ref cultureInfo en-US
+

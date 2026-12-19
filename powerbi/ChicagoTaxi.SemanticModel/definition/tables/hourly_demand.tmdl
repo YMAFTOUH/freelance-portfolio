@@ -1,0 +1,120 @@
+table hourly_demand
+	lineageTag: a746940e-b7dc-5e32-8b2a-4caeb8e2b907
+
+	column trip_month
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: 69568942-e295-5690-81f4-69b23f79c78f
+		summarizeBy: none
+		sourceColumn: trip_month
+
+		annotation SummarizationSetBy = User
+
+	column day_of_week_num
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 09564711-73c9-58ac-a387-d507ffe0ea52
+		summarizeBy: none
+		sourceColumn: day_of_week_num
+
+		annotation SummarizationSetBy = User
+
+	column day_of_week
+		dataType: string
+		lineageTag: 17778314-b501-5dcf-92bc-aa701f8342f5
+		summarizeBy: none
+		sourceColumn: day_of_week
+		sortByColumn: day_of_week_num
+
+		annotation SummarizationSetBy = User
+
+	column trip_hour
+		dataType: int64
+		formatString: 0
+		lineageTag: 273b7b1a-32a7-55c0-aac2-c03c90ec7f4f
+		summarizeBy: none
+		sourceColumn: trip_hour
+
+		annotation SummarizationSetBy = User
+
+	column trips
+		dataType: int64
+		formatString: #,0
+		lineageTag: 83d74557-47f7-55bc-98c0-77358668c411
+		summarizeBy: none
+		sourceColumn: trips
+
+		annotation SummarizationSetBy = User
+
+	column avg_trip_minutes
+		dataType: double
+		formatString: 0.00
+		lineageTag: 637203a5-ba20-5736-8fba-becfa869fcbb
+		summarizeBy: none
+		sourceColumn: avg_trip_minutes
+
+		annotation SummarizationSetBy = User
+
+	column avg_trip_total
+		dataType: decimal
+		formatString: \$#,0.00
+		lineageTag: adea2256-8664-51c5-bc92-8323734ebc4d
+		summarizeBy: none
+		sourceColumn: avg_trip_total
+
+		annotation SummarizationSetBy = User
+
+	column avg_speed_mph
+		dataType: double
+		formatString: 0.00
+		lineageTag: 615ab836-abc6-5ae3-9886-85ccad08952b
+		summarizeBy: none
+		sourceColumn: avg_speed_mph
+
+		annotation SummarizationSetBy = User
+
+	column day_type
+		dataType: string
+		isHidden
+		lineageTag: dee8b389-2265-5540-84f8-83e9627ebca5
+		summarizeBy: none
+		sourceColumn: day_type
+
+		annotation SummarizationSetBy = User
+
+	column day_period_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4b52f9b9-9a53-5397-9d8d-c814fe23c0a9
+		summarizeBy: none
+		sourceColumn: day_period_order
+
+		annotation SummarizationSetBy = User
+
+	column day_period
+		dataType: string
+		lineageTag: 8efdd0a6-e6f2-5176-89a3-68785eade728
+		summarizeBy: none
+		sourceColumn: day_period
+		sortByColumn: day_period_order
+
+		annotation SummarizationSetBy = User
+
+	partition hourly_demand = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(PgServer, PgDatabase),
+				    Gold = Source{[Schema="gold", Item="hourly_demand"]}[Data],
+				    Typed = Table.TransformColumnTypes(Gold, {{"trip_month", type date}, {"day_of_week_num", Int64.Type}, {"day_of_week", type text}, {"trip_hour", Int64.Type}, {"trips", Int64.Type}, {"avg_trip_minutes", type number}, {"avg_trip_total", Currency.Type}, {"avg_speed_mph", type number}}),
+				    Added_day_type = Table.AddColumn(Typed, "day_type", each if List.Contains({"Saturday", "Sunday"}, [day_of_week]) then "Week-end" else "Semaine", type text),
+				    Added_day_period_order = Table.AddColumn(Added_day_type, "day_period_order", each if [trip_hour] < 6 then 1 else if [trip_hour] < 12 then 2 else if [trip_hour] < 18 then 3 else 4, Int64.Type),
+				    Added_day_period = Table.AddColumn(Added_day_period_order, "day_period", each if [trip_hour] < 6 then "Nuit (00h-05h)" else if [trip_hour] < 12 then "Matin (06h-11h)" else if [trip_hour] < 18 then "Après-midi (12h-17h)" else "Soir (18h-23h)", type text)
+				in
+				    Added_day_period
+
+	annotation PBI_ResultType = Table
+

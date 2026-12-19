@@ -1,0 +1,250 @@
+table _Mesures
+	lineageTag: a2ceb05f-858d-52a3-b0a2-9fb553cf9a1c
+
+	measure 'Dernière actualisation' = FORMAT ( MAX ( _Actualisation[refreshed_at] ), "dd MMM yyyy - HH:mm" )
+		displayFolder: 00 Commun
+		lineageTag: c36b4db9-f38c-5e3b-8992-f78256c20961
+
+	measure Trajets = SUM ( daily_kpis[trips] )
+		formatString: #,0
+		displayFolder: 01 Vue d'ensemble
+		lineageTag: edec9cbe-4297-5bbe-8982-0072a78d5583
+
+	measure Revenu = SUM ( daily_kpis[total_revenue] )
+		formatString: \$#,0
+		displayFolder: 01 Vue d'ensemble
+		lineageTag: f3fd3916-689d-5a2e-a189-8c18d05de909
+
+	measure 'Valeur moyenne trajet' = DIVIDE ( [Revenu], [Trajets] )
+		formatString: \$#,0.00
+		displayFolder: 01 Vue d'ensemble
+		lineageTag: 1166e645-55c9-594d-af99-84bc63b57b37
+
+	measure 'Durée moyenne min' = DIVIDE ( SUMX ( daily_kpis, daily_kpis[avg_trip_minutes] * daily_kpis[trips] ), [Trajets] )
+		formatString: 0.0 "min"
+		displayFolder: 01 Vue d'ensemble
+		lineageTag: 36bc01c1-c7b3-5656-baff-c58fd965a64e
+
+	measure 'Taux de pourboire tous paiements' = DIVIDE ( SUM ( daily_kpis[total_tips] ), SUM ( daily_kpis[total_fares] ) )
+		formatString: 0.0%
+		displayFolder: 01 Vue d'ensemble
+		lineageTag: 21acc9db-6f5f-5fd4-9943-0d2f94bdc1ed
+
+	measure 'Revenu moyenne 7 jours' =
+			VAR DernierJour = MAX ( daily_kpis[trip_date] )
+			RETURN
+			    CALCULATE (
+			        AVERAGE ( daily_kpis[total_revenue] ),
+			        REMOVEFILTERS ( Dim_Date ),
+			        daily_kpis[trip_date] > DernierJour - 7,
+			        daily_kpis[trip_date] <= DernierJour
+			    )
+		formatString: \$#,0
+		displayFolder: 01 Vue d'ensemble
+		lineageTag: 02896255-cecb-57fc-9873-560fdc82b81e
+
+	measure 'Trajets Top 10 zones' =
+			VAR Inconnu = "Unknown / outside Chicago"
+			VAR ZoneCourante = SELECTEDVALUE ( pickup_zones[community_area_name] )
+			VAR RangZone =
+			    RANKX (
+			        FILTER (
+			            ALLSELECTED ( pickup_zones[community_area_name] ),
+			            pickup_zones[community_area_name] <> Inconnu
+			        ),
+			        [Trajets zone],, DESC, Dense
+			    )
+			RETURN
+			    IF ( NOT ISBLANK ( ZoneCourante ) && ZoneCourante <> Inconnu && RangZone <= 10, [Trajets zone] )
+		formatString: #,0
+		displayFolder: 01 Vue d'ensemble
+		lineageTag: 569d3139-db7b-5470-9f0a-a632118386ae
+
+	measure 'Trajets paiement' = SUM ( payment_mix[trips] )
+		formatString: #,0
+		displayFolder: 01 Vue d'ensemble
+		lineageTag: 090b240c-eb56-59b0-ba2e-434252a07503
+
+	measure 'Trajets horaires' = SUM ( hourly_demand[trips] )
+		formatString: #,0
+		displayFolder: 02 Demande
+		lineageTag: a710a662-53f9-547f-9a20-c0ffd7a089c6
+
+	measure 'Vitesse moyenne mph' = DIVIDE ( SUMX ( hourly_demand, hourly_demand[avg_speed_mph] * hourly_demand[trips] ), [Trajets horaires] )
+		formatString: 0.0 "mph"
+		displayFolder: 02 Demande
+		lineageTag: c690b1b6-fc55-54cb-8591-408d6f01baca
+
+	measure 'Taxis actifs moyens par jour' = AVERAGE ( daily_kpis[active_taxis] )
+		formatString: #,0
+		displayFolder: 02 Demande
+		lineageTag: 49f17213-be00-587b-99b1-3526bd2711c1
+
+	measure 'Part aéroport' = DIVIDE ( SUMX ( daily_kpis, daily_kpis[airport_trip_pct] * daily_kpis[trips] ), [Trajets] ) / 100
+		formatString: 0.0%
+		displayFolder: 02 Demande
+		lineageTag: dc5f4f60-c30d-5e78-85a5-d145f32b2335
+
+	measure 'Durée moyenne horaire min' = DIVIDE ( SUMX ( hourly_demand, hourly_demand[avg_trip_minutes] * hourly_demand[trips] ), [Trajets horaires] )
+		formatString: 0.0 "min"
+		displayFolder: 02 Demande
+		lineageTag: d727ca46-b285-530f-8da3-c50bb071a228
+
+	measure 'Valeur moyenne horaire' = DIVIDE ( SUMX ( hourly_demand, hourly_demand[avg_trip_total] * hourly_demand[trips] ), [Trajets horaires] )
+		formatString: \$#,0.00
+		displayFolder: 02 Demande
+		lineageTag: db9cbaee-9408-5228-9c13-a1683ea73448
+
+	measure 'Distance moyenne miles' = DIVIDE ( SUMX ( daily_kpis, daily_kpis[avg_trip_miles] * daily_kpis[trips] ), [Trajets] )
+		formatString: 0.0 "miles"
+		displayFolder: 03 Zones et paiement
+		lineageTag: 5dc67241-e5b3-5780-b6f5-7ee1e66edee0
+
+	measure 'Trajets zone' = SUM ( pickup_zones[trips] )
+		formatString: #,0
+		displayFolder: 03 Zones et paiement
+		lineageTag: fe3fb4da-1383-5bcb-b55b-5335d5c1db22
+
+	measure 'Revenu zone' = SUM ( pickup_zones[total_revenue] )
+		formatString: \$#,0
+		displayFolder: 03 Zones et paiement
+		lineageTag: 4db78dc2-acb0-54df-8cdd-53c27c34e0aa
+
+	measure 'Part zone' = DIVIDE ( [Trajets zone], CALCULATE ( [Trajets zone], ALLSELECTED ( pickup_zones ) ) )
+		formatString: 0.0%
+		displayFolder: 03 Zones et paiement
+		lineageTag: 935d4d14-1de7-5927-8f8a-9810079a1648
+
+	measure 'Valeur moyenne zone' = DIVIDE ( [Revenu zone], [Trajets zone] )
+		formatString: \$#,0.00
+		displayFolder: 03 Zones et paiement
+		lineageTag: c7a4b4e7-f791-5e4a-9417-bc422aa476dd
+
+	measure 'Durée moyenne zone min' = DIVIDE ( SUMX ( pickup_zones, pickup_zones[avg_trip_minutes] * pickup_zones[trips] ), [Trajets zone] )
+		formatString: 0.0 "min"
+		displayFolder: 03 Zones et paiement
+		lineageTag: 321e5dae-4aa4-5e8d-b1b9-ada5ad33c2d1
+
+	measure 'Distance moyenne zone miles' = DIVIDE ( SUMX ( pickup_zones, pickup_zones[avg_trip_miles] * pickup_zones[trips] ), [Trajets zone] )
+		formatString: 0.0 "miles"
+		displayFolder: 03 Zones et paiement
+		lineageTag: 6b0f6632-cb4e-571c-ad23-c2c56482c5ea
+
+	measure 'Revenu paiement' = SUM ( payment_mix[total_revenue] )
+		formatString: \$#,0
+		displayFolder: 03 Zones et paiement
+		lineageTag: f77ec93a-33e1-5595-b46f-bce90f1a52cd
+
+	measure 'Part paiement' = DIVIDE ( [Trajets paiement], CALCULATE ( [Trajets paiement], ALLSELECTED ( payment_mix ) ) )
+		formatString: 0.0%
+		displayFolder: 03 Zones et paiement
+		lineageTag: 5bbd725f-6ce3-5042-ad7e-594dc50bd332
+
+	measure 'Valeur moyenne paiement' = DIVIDE ( [Revenu paiement], [Trajets paiement] )
+		formatString: \$#,0.00
+		displayFolder: 03 Zones et paiement
+		lineageTag: 97b7d637-e116-5a75-acae-8c75a1808bd4
+
+	measure 'Heatmap HTML' =
+			VAR Heures = VALUES ( hourly_demand[trip_hour] )
+			VAR Jours = SUMMARIZE ( hourly_demand, hourly_demand[day_of_week_num], hourly_demand[day_of_week] )
+			VAR MaxTrajets = MAXX ( CROSSJOIN ( VALUES ( hourly_demand[day_of_week] ), Heures ), [Trajets horaires] )
+			VAR Entete =
+			    "<tr><th class=""d"">Jour</th>"
+			        & CONCATENATEX ( Heures, "<th>" & FORMAT ( hourly_demand[trip_hour], "00" ) & "h</th>", "", hourly_demand[trip_hour], ASC )
+			        & "<th class=""t"">Total</th></tr>"
+			VAR Lignes =
+			    CONCATENATEX (
+			        Jours,
+			        VAR Jour = hourly_demand[day_of_week]
+			        RETURN
+			            "<tr><th class=""d"">" & Jour & "</th>"
+			                & CONCATENATEX (
+			                    Heures,
+			                    VAR Heure = hourly_demand[trip_hour]
+			                    VAR Valeur = CALCULATE ( [Trajets horaires], hourly_demand[day_of_week] = Jour, hourly_demand[trip_hour] = Heure )
+			                    RETURN
+			                        "<td style=""background:rgba(245,184,0," & FORMAT ( COALESCE ( DIVIDE ( Valeur, MaxTrajets ), 0 ), "0.00", "en-US" )
+			                            & ")"" title=""" & Jour & " " & FORMAT ( Heure, "00" ) & "h : " & FORMAT ( Valeur, "#,0" ) & " trajets"">"
+			                            & FORMAT ( Valeur, "#,0" ) & "</td>",
+			                    "", hourly_demand[trip_hour], ASC
+			                )
+			                & "<td class=""t"">" & FORMAT ( [Trajets horaires], "#,0" ) & "</td></tr>",
+			        "", hourly_demand[day_of_week_num], ASC
+			    )
+			VAR Totaux =
+			    "<tr class=""r""><th class=""d"">Total</th>"
+			        & CONCATENATEX ( Heures, "<td>" & FORMAT ( [Trajets horaires], "#,0" ) & "</td>", "", hourly_demand[trip_hour], ASC )
+			        & "<td class=""t"">" & FORMAT ( [Trajets horaires], "#,0" ) & "</td></tr>"
+			RETURN
+			    IF ( NOT ISBLANK ( [Trajets horaires] ), "<table class=""hm"">" & Entete & Lignes & Totaux & "</table>" )
+		displayFolder: 02 Demande
+		lineageTag: bee43867-1730-5568-a304-763c28b499d9
+
+	measure 'Trajets texte' = IF ( ISBLANK ( [Trajets] ), "-", FORMAT ( [Trajets], "#,0" ) )
+		displayFolder: 00 Commun
+		lineageTag: 72b0c091-2693-5b6a-b145-1d0453a1bf16
+
+	measure 'Revenu texte' = IF ( ISBLANK ( [Revenu] ), "-", FORMAT ( [Revenu], "\$#,0" ) )
+		displayFolder: 00 Commun
+		lineageTag: 55c584c6-c9af-5848-9f6b-fae600805d81
+
+	measure 'Valeur moyenne trajet texte' = IF ( ISBLANK ( [Valeur moyenne trajet] ), "-", FORMAT ( [Valeur moyenne trajet], "\$#,0.00" ) )
+		displayFolder: 00 Commun
+		lineageTag: 5f259bdb-3ad1-5460-9486-5797a2193cb3
+
+	measure 'Durée moyenne min texte' = IF ( ISBLANK ( [Durée moyenne min] ), "-", FORMAT ( [Durée moyenne min], "0.0 ""min""" ) )
+		displayFolder: 00 Commun
+		lineageTag: 3eb13e89-1b40-5007-b076-d6ec852b753e
+
+	measure 'Taux de pourboire tous paiements texte' = IF ( ISBLANK ( [Taux de pourboire tous paiements] ), "-", FORMAT ( [Taux de pourboire tous paiements], "0.0%" ) )
+		displayFolder: 00 Commun
+		lineageTag: edede9ca-2fbe-552a-a098-f60597ad58ef
+
+	measure 'Trajets horaires texte' = IF ( ISBLANK ( [Trajets horaires] ), "-", FORMAT ( [Trajets horaires], "#,0" ) )
+		displayFolder: 00 Commun
+		lineageTag: e6d17f22-5bcf-5601-8612-ed914f3ad261
+
+	measure 'Taxis actifs moyens par jour texte' = IF ( ISBLANK ( [Taxis actifs moyens par jour] ), "-", FORMAT ( [Taxis actifs moyens par jour], "#,0" ) )
+		displayFolder: 00 Commun
+		lineageTag: 82b3108e-c022-5fe0-9af7-8e17873cd45a
+
+	measure 'Part aéroport texte' = IF ( ISBLANK ( [Part aéroport] ), "-", FORMAT ( [Part aéroport], "0.0%" ) )
+		displayFolder: 00 Commun
+		lineageTag: 83edcaa9-7697-531f-96ed-eff09038eeb7
+
+	measure 'Vitesse moyenne mph texte' = IF ( ISBLANK ( [Vitesse moyenne mph] ), "-", FORMAT ( [Vitesse moyenne mph], "0.0 ""mph""" ) )
+		displayFolder: 00 Commun
+		lineageTag: ffccf92b-565d-503a-923d-2803370df18e
+
+	measure 'Trajets zone texte' = IF ( ISBLANK ( [Trajets zone] ), "-", FORMAT ( [Trajets zone], "#,0" ) )
+		displayFolder: 00 Commun
+		lineageTag: 47da9574-ad6f-5ca2-b354-5ead8beea04f
+
+	measure 'Revenu zone texte' = IF ( ISBLANK ( [Revenu zone] ), "-", FORMAT ( [Revenu zone], "\$#,0" ) )
+		displayFolder: 00 Commun
+		lineageTag: cc89b59e-5c80-5593-bfc0-33a06eaf38b4
+
+	measure 'Distance moyenne zone miles texte' = IF ( ISBLANK ( [Distance moyenne zone miles] ), "-", FORMAT ( [Distance moyenne zone miles], "0.0 ""miles""" ) )
+		displayFolder: 00 Commun
+		lineageTag: 19403413-14fa-5a0c-a9fa-9fe950e90c35
+
+	column Placeholder
+		dataType: string
+		isHidden
+		lineageTag: a824a226-9219-5010-aaaa-39288d4f42b9
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+		annotation SummarizationSetBy = User
+
+	partition _Mesures = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Placeholder = text], {})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

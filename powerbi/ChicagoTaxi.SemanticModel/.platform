@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "ChicagoTaxi"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "fab01549-50a8-47dd-a0c0-96b8f7e14c33"
+  }
+}

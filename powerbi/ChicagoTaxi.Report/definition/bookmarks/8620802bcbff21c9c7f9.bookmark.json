@@ -1,0 +1,27 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.1.0/schema.json",
+  "displayName": "Ouvrir filtres - Demande",
+  "name": "8620802bcbff21c9c7f9",
+  "options": {
+    "applyOnlyToTargetVisuals": true,
+    "targetVisualNames": [
+      "efbcedb371eafeda4d97"
+    ],
+    "suppressActiveSection": true,
+    "suppressData": true
+  },
+  "explorationState": {
+    "version": "1.0",
+    "activeSection": "c611966bbf00695038db",
+    "sections": {
+      "c611966bbf00695038db": {
+        "visualContainers": {},
+        "visualContainerGroups": {
+          "efbcedb371eafeda4d97": {
+            "isHidden": false
+          }
+        }
+      }
+    }
+  }
+}

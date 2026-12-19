@@ -1,0 +1,6 @@
+# Local development / CI (unit tests + lint). Versions aligned with the Airflow 2.10.5 constraints.
+pyspark==3.5.4
+requests==2.32.3
+boto3==1.36.3
+pytest==8.3.4
+ruff==0.5.5

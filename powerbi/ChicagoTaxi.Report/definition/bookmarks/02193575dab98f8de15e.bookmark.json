@@ -1,0 +1,27 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.1.0/schema.json",
+  "displayName": "Ouvrir filtres - Voir tout - Heures",
+  "name": "02193575dab98f8de15e",
+  "options": {
+    "applyOnlyToTargetVisuals": true,
+    "targetVisualNames": [
+      "ff06c5a03adddb151a30"
+    ],
+    "suppressActiveSection": true,
+    "suppressData": true
+  },
+  "explorationState": {
+    "version": "1.0",
+    "activeSection": "d0c1d9a0b57d4c5705df",
+    "sections": {
+      "d0c1d9a0b57d4c5705df": {
+        "visualContainers": {},
+        "visualContainerGroups": {
+          "ff06c5a03adddb151a30": {
+            "isHidden": false
+          }
+        }
+      }
+    }
+  }
+}

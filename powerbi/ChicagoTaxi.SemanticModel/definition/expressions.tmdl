@@ -1,0 +1,10 @@
+expression PgServer = "localhost:5432" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 31085e20-1235-5b87-bd85-20c13cbe559e
+
+	annotation PBI_ResultType = Text
+
+expression PgDatabase = "analytics" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 344cdb80-3197-5f91-b8ad-e95c75de258d
+
+	annotation PBI_ResultType = Text
+

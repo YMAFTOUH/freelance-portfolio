@@ -1,0 +1,24 @@
+table _Actualisation
+	isHidden
+	lineageTag: 49ea14ed-bc9c-5260-96c8-d7e9e7b14813
+
+	column refreshed_at
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy hh:nn
+		lineageTag: 4952b36c-a6cd-5cde-bac3-8a75990f3d10
+		summarizeBy: none
+		sourceColumn: refreshed_at
+
+		annotation SummarizationSetBy = User
+
+	partition _Actualisation = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [refreshed_at = datetime], {{DateTime.LocalNow()}})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

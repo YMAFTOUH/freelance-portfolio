@@ -1,0 +1,8 @@
+# Versions are pinned by the official Airflow constraints file (see docker/Dockerfile).
+apache-airflow-providers-apache-spark
+apache-airflow-providers-openlineage
+apache-airflow-providers-postgres
+apache-airflow-providers-common-sql
+pyspark
+boto3
+requests

@@ -1,0 +1,138 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/3.3.0/schema.json",
+  "themeCollection": {
+    "baseTheme": {
+      "name": "CY25SU10",
+      "reportVersionAtImport": {
+        "visual": "2.13.0",
+        "report": "3.4.0",
+        "page": "2.3.1"
+      },
+      "type": "SharedResources"
+    },
+    "customTheme": {
+      "name": "ChicagoTaxi.json",
+      "reportVersionAtImport": {
+        "visual": "2.13.0",
+        "report": "3.4.0",
+        "page": "2.3.1"
+      },
+      "type": "RegisteredResources"
+    }
+  },
+  "objects": {
+    "section": [
+      {
+        "properties": {
+          "verticalAlignment": {
+            "expr": {
+              "Literal": {
+                "Value": "'Top'"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspacePane": [
+      {
+        "properties": {
+          "expanded": {
+            "expr": {
+              "Literal": {
+                "Value": "false"
+              }
+            }
+          },
+          "visible": {
+            "expr": {
+              "Literal": {
+                "Value": "false"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "publicCustomVisuals": [
+    "htmlContent443BE3AD55E043BF878BED274D3A6865"
+  ],
+  "resourcePackages": [
+    {
+      "name": "SharedResources",
+      "type": "SharedResources",
+      "items": [
+        {
+          "name": "CY25SU10",
+          "path": "BaseThemes/CY25SU10.json",
+          "type": "BaseTheme"
+        }
+      ]
+    },
+    {
+      "name": "RegisteredResources",
+      "type": "RegisteredResources",
+      "items": [
+        {
+          "name": "accueil.png",
+          "path": "accueil.png",
+          "type": "Image"
+        },
+        {
+          "name": "ChicagoTaxi.json",
+          "path": "ChicagoTaxi.json",
+          "type": "CustomTheme"
+        },
+        {
+          "name": "demande.png",
+          "path": "demande.png",
+          "type": "Image"
+        },
+        {
+          "name": "filtre_fond.png",
+          "path": "filtre_fond.png",
+          "type": "Image"
+        },
+        {
+          "name": "filtre_icone.png",
+          "path": "filtre_icone.png",
+          "type": "Image"
+        },
+        {
+          "name": "voir_tout_heures.png",
+          "path": "voir_tout_heures.png",
+          "type": "Image"
+        },
+        {
+          "name": "voir_tout_jours.png",
+          "path": "voir_tout_jours.png",
+          "type": "Image"
+        },
+        {
+          "name": "voir_tout_zones.png",
+          "path": "voir_tout_zones.png",
+          "type": "Image"
+        },
+        {
+          "name": "vue_d_ensemble.png",
+          "path": "vue_d_ensemble.png",
+          "type": "Image"
+        },
+        {
+          "name": "zones_et_paiement.png",
+          "path": "zones_et_paiement.png",
+          "type": "Image"
+        }
+      ]
+    }
+  ],
+  "settings": {
+    "useStylableVisualContainerHeader": true,
+    "exportDataMode": "AllowSummarized",
+    "defaultDrillFilterOtherVisuals": true,
+    "allowChangeFilterTypes": true,
+    "useEnhancedTooltips": true,
+    "useDefaultAggregateDisplayName": true
+  }
+}
